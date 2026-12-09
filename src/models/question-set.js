@@ -28,6 +28,10 @@ module.exports = (sequelize, DataTypes) =>
         type: DataTypes.STRING(40),
         allowNull: true,
       },
+      cover_image_url: {
+        type: DataTypes.STRING(255),
+        allowNull: true,
+      },
     },
     {
       tableName: 'question_sets',

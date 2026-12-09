@@ -102,4 +102,4 @@ Seeded demo account school IDs and credentials are provided in the course materi
 ## Deployment
 
 
-The Render Blueprint is `render.yaml`. It applies migrations, loads idempotent seed data, and starts the API with a PostgreSQL connection URL. After deploying, add the verified production API URL here and confirm `/api/v1/health` reports `database: up`.
+The Render Blueprint is `render.yaml`. It applies migrations, loads idempotent seed data, and starts the API with a PostgreSQL connection URL. The deployed service is https://campus-escape-kyarakekz.onrender.com; its /api/v1/health endpoint reports database: up.

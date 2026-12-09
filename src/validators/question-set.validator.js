@@ -1,4 +1,5 @@
-const { body, param } = require('express-validator');
+const { body, param, query } = require('express-validator');
+const { pageRules, sortRules } = require('./list.validator');
 
 const questionSetIdRule = param('questionSetId')
   .isInt({ min: 1 })
@@ -12,6 +13,27 @@ const optionalText = (field, maxLength) =>
     .bail()
     .isLength({ max: maxLength })
     .withMessage(`${field} must be at most ${maxLength} characters.`);
+
+const questionSetListRules = [
+  ...pageRules,
+  ...sortRules(['title', 'subject', 'grade_level', 'created_at']),
+  query('q')
+    .optional()
+    .isString()
+    .withMessage('q must be text.')
+    .bail()
+    .trim()
+    .isLength({ max: 120 })
+    .withMessage('q must be at most 120 characters.'),
+];
+
+const getQuestionSetRules = [
+  questionSetIdRule,
+  query('include')
+    .optional()
+    .isIn(['questions'])
+    .withMessage('include must be questions.'),
+];
 
 const createQuestionSetRules = [
   body('title')
@@ -56,6 +78,8 @@ const updateQuestionSetRules = [
 
 module.exports = {
   questionSetIdRule,
+  questionSetListRules,
+  getQuestionSetRules,
   createQuestionSetRules,
   updateQuestionSetRules,
 };

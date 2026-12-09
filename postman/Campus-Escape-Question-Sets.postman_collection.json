@@ -1,9 +1,177 @@
 {
   "info": {
+    "_postman_id": "bc72e004-183c-461e-97cd-baf0bd700003",
     "name": "Campus Escape - Question Sets",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "description": "Requests for the Campus Escape API at {{baseUrl}}. A Log in folder holds three login requests, and a Question Sets folder holds requests to list, create, get, update and delete question sets, upload covers, and list, create, update and delete questions, including cases that expect 400, 401, 403, 404 and 409 errors.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59000689",
+    "_collection_link": "https://go.postman.co/collection/59000689-bc72e004-183c-461e-97cd-baf0bd700003?source=collection_link"
   },
   "item": [
+    {
+      "name": "Log in",
+      "item": [
+        {
+          "name": "Log in as HOST",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "const hostLoginData = pm.response.json();",
+                  "",
+                  "pm.test(\"Login response contains a token\", function () {",
+                  "  pm.expect(hostLoginData.token).to.be.a(\"string\");",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200 && hostLoginData.token) {",
+                  "  pm.collectionVariables.set(\"hostToken\", hostLoginData.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"school_id\": \"{{hostSchoolId}}\",\n    \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sends a POST to {{baseUrl}}/auth/login with the host school ID and password variables in a JSON body, with no auth. The script saves the token from the response to the hostToken collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Log in as HOST 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});",
+                  "",
+                  "pm.collectionVariables.set('otherHostToken', pm.response.json().token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"school_id\": \"{{otherHostSchoolId}}\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sends a POST to {{baseUrl}}/auth/login with the second host school ID and password variables in a JSON body, with no auth. The script saves the token to the otherHostToken collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "Log in as PLAYER",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});",
+                  "",
+                  "if (pm.response.code === 200) {",
+                  "  pm.collectionVariables.set('playerToken', pm.response.json().token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"school_id\": \"{{playerSchoolId}}\",\r\n  \"password\": \"{{demoPassword}}\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "login"
+              ]
+            },
+            "description": "Sends a POST to {{baseUrl}}/auth/login with the player school ID and password variables in a JSON body. No auth is set on the request itself."
+          },
+          "response": []
+        }
+      ]
+    },
     {
       "name": "Question Sets",
       "item": [
@@ -15,12 +183,35 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Returns 200', function () { pm.response.to.have.status(200); });"
+                  "pm.test(\"Status code is 200\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "pm.test(\"Response is JSON with paginated data\", function () {",
+                  "  const jsonData = pm.response.json();",
+                  "",
+                  "  pm.expect(jsonData).to.have.property(\"data\");",
+                  "  pm.expect(jsonData).to.have.property(\"meta\");",
+                  "  pm.expect(jsonData.data).to.be.an(\"array\");",
+                  "  pm.expect(jsonData.meta.page).to.eql(1);",
+                  "  pm.expect(jsonData.meta.limit).to.eql(10);",
+                  "});",
+                  ""
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [
               {
@@ -28,8 +219,176 @@
                 "value": "{{hostSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": "{{baseUrl}}/question-sets?page=1&limit=10",
+            "description": "Sends a GET to the question-sets endpoint with page=1 and limit=10, the X-Demo-User header set to hostSchoolId and bearer auth with json_web_token_00av. The name indicates a 200 response is expected."
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}",
+                    "disabled": true
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:3001/api/v1/question-sets?page=1&limit=10",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "api",
+                    "v1",
+                    "question-sets"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                }
+              ],
+              "cookie": [],
+              "body": "{\"data\":[{\"question_set_id\":\"7\",\"user_id\":\"1\",\"title\":\"Postman Test Set\",\"description\":\"Created from the Campus Escape Postman collection.\",\"subject\":\"Software Engineering\",\"grade_level\":\"College\",\"cover_image_url\":null,\"created_at\":\"2026-11-19T15:35:18.813Z\"},{\"question_set_id\":\"6\",\"user_id\":\"1\",\"title\":\"Postman Test Set\",\"description\":\"Created from the Campus Escape Postman collection.\",\"subject\":\"Software Engineering\",\"grade_level\":\"College\",\"cover_image_url\":null,\"created_at\":\"2026-11-19T15:03:18.302Z\"},{\"question_set_id\":\"1\",\"user_id\":\"1\",\"title\":\"Should Not Update\",\"description\":\"Ownership test\",\"subject\":\"Software Engineering\",\"grade_level\":\"College\",\"cover_image_url\":null,\"created_at\":\"2026-11-19T14:25:51.716Z\"}],\"meta\":{\"page\":1,\"limit\":10,\"total\":7,\"pages\":1}}"
+            },
+            {
+              "name": "List my question sets (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "http://localhost:3001/api/v1/question-sets?page=1&limit=10",
+                  "protocol": "http",
+                  "host": [
+                    "localhost"
+                  ],
+                  "port": "3001",
+                  "path": [
+                    "api",
+                    "v1",
+                    "question-sets"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "1788"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"6fc-WnPwOggnI0w9a/l/HvdsxGzYVfk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:10:20 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"question_set_id\": \"7\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T15:35:18.813Z\"\n    },\n    {\n      \"question_set_id\": \"6\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T15:03:18.302Z\"\n    },\n    {\n      \"question_set_id\": \"5\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T14:47:48.012Z\"\n    },\n    {\n      \"question_set_id\": \"4\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T14:47:04.591Z\"\n    },\n    {\n      \"question_set_id\": \"3\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T14:45:55.808Z\"\n    },\n    {\n      \"question_set_id\": \"2\",\n      \"user_id\": \"1\",\n      \"title\": \"Postman Test Set\",\n      \"description\": \"Created from the Campus Escape Postman collection.\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T14:43:12.996Z\"\n    },\n    {\n      \"question_set_id\": \"1\",\n      \"user_id\": \"1\",\n      \"title\": \"Should Not Update\",\n      \"description\": \"Ownership test\",\n      \"subject\": \"Software Engineering\",\n      \"grade_level\": \"College\",\n      \"cover_image_url\": null,\n      \"created_at\": \"2026-11-19T14:25:51.716Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 7,\n    \"pages\": 1\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Create a question set (201)",
@@ -39,21 +398,38 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Returns 201', function () { pm.response.to.have.status(201); });",
-                  "const data = pm.response.json();",
-                  "pm.test('Response contains the created question set', function () {",
-                  "  pm.expect(data.question_set).to.be.an('object');",
-                  "  pm.expect(data.question_set.question_set_id).to.exist;",
-                  "  pm.expect(data.question_set.title).to.eql('Postman Test Set');",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
                   "});",
-                  "if (data.question_set && data.question_set.question_set_id) {",
-                  "  pm.collectionVariables.set('createdQuestionSetId', data.question_set.question_set_id);",
+                  "",
+                  "const createdSetData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains the created question set\", function () {",
+                  "  pm.expect(createdSetData.question_set).to.be.an(\"object\");",
+                  "  pm.expect(createdSetData.question_set.question_set_id).to.exist;",
+                  "});",
+                  "",
+                  "if (createdSetData.question_set && createdSetData.question_set.question_set_id) {",
+                  "  pm.collectionVariables.set(",
+                  "    \"createdQuestionSetId\",",
+                  "    createdSetData.question_set.question_set_id",
+                  "  );",
                   "}"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
             "header": [
               {
@@ -74,8 +450,82 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "description": "Sends a POST to the question-sets endpoint with the title \"Postman Test Set\", subject Software Engineering and grade level College, as host hostSchoolId. Tests expect 201 and save the new question_set_id to createdQuestionSetId."
+          },
+          "response": []
+        },
+        {
+          "name": "Create question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status code is 201\", function () {",
+                  "  pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const createdQuestionData = pm.response.json();",
+                  "",
+                  "pm.test(\"Response contains the created question\", function () {",
+                  "  pm.expect(createdQuestionData.question).to.be.an(\"object\");",
+                  "  pm.expect(createdQuestionData.question.question_id).to.exist;",
+                  "  pm.expect(createdQuestionData.question.question_text).to.exist;",
+                  "});",
+                  "",
+                  "if (pm.response.code === 201 && createdQuestionData.question && createdQuestionData.question.question_id) {",
+                  "  pm.collectionVariables.set(\"createdQuestionId\", createdQuestionData.question.question_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Which location is the final escape point?\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Computer Lab\", \"is_correct\": false },\r\n    { \"choice_text\": \"CCB\", \"is_correct\": false },\r\n    { \"choice_text\": \"ICT\", \"is_correct\": false },\r\n    { \"choice_text\": \"Main Gate\", \"is_correct\": true }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}",
+                "questions"
+              ]
+            },
+            "description": "Sends a POST to question set 5's questions endpoint with a multiple_choice question (\"Which location is the final escape point?\"), difficulty 1, a 20 second limit and four choices, where Main Gate is the correct one. Uses bearer auth with json_web_token_05ky."
+          },
+          "response": []
         },
         {
           "name": "Create with invalid title (400)",
@@ -87,14 +537,24 @@
                 "exec": [
                   "pm.test('Returns 400', function () { pm.response.to.have.status(400); });",
                   "pm.test('Error details identify the title field', function () {",
-                  "  const data = pm.response.json();",
-                  "  pm.expect(data.error.details.some(detail => detail.field === 'title')).to.be.true;",
+                  "  const invalidTitleData = pm.response.json();",
+                  "  pm.expect(invalidTitleData.error.details.some(detail => detail.field === 'title')).to.be.true;",
                   "});"
                 ]
               }
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
             "header": [
               {
@@ -115,8 +575,18 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "description": "Sends a POST to the question-sets endpoint with the two-character title \"AB\". Tests expect a 400 whose error details identify the title field."
+          },
+          "response": []
         },
         {
           "name": "Create with malformed JSON (400)",
@@ -132,6 +602,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "POST",
             "header": [
               {
@@ -152,8 +632,18 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "description": "Sends a POST to the question-sets endpoint with an incomplete JSON body and a JSON content type. The test expects a 400."
+          },
+          "response": []
         },
         {
           "name": "List without account header (401)",
@@ -169,10 +659,23 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "noauth"
+            },
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "description": "Sends a GET to the question-sets endpoint with no auth and no X-Demo-User header. The test expects a 401."
+          },
+          "response": []
         },
         {
           "name": "List as a player (403)",
@@ -188,6 +691,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [
               {
@@ -195,8 +708,18 @@
                 "value": "{{playerSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets"
+              ]
+            },
+            "description": "Sends a GET to the question-sets endpoint with X-Demo-User set to playerSchoolId and bearer auth with json_web_token_0g52. The test expects a 403."
+          },
+          "response": []
         },
         {
           "name": "Get the created question set (200)",
@@ -212,6 +735,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [
               {
@@ -219,8 +752,116 @@
                 "value": "{{hostSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}"
-          }
+            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}",
+            "description": "Sends a GET for the question set whose ID is in createdQuestionSetId, with X-Demo-User set to hostSchoolId. The test expects a 200."
+          },
+          "response": [
+            {
+              "name": "Get the created question set (200)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "233"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"e9-MwbybB7134mmYo8vTFzAkbybJ7c\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:21:16 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"question_set\": {\n    \"question_set_id\": \"1\",\n    \"user_id\": \"1\",\n    \"title\": \"Should Not Update\",\n    \"description\": \"Ownership test\",\n    \"subject\": \"Software Engineering\",\n    \"grade_level\": \"College\",\n    \"cover_image_url\": null,\n    \"created_at\": \"2026-11-19T14:25:51.716Z\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Get a question set that does not exist (404)",
@@ -236,6 +877,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [
               {
@@ -243,8 +894,125 @@
                 "value": "{{hostSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/999999999"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/999999999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "999999999"
+              ]
+            },
+            "description": "Sends a GET for question set 999999999 with X-Demo-User set to hostSchoolId. The test expects a 404."
+          },
+          "response": [
+            {
+              "name": "Get a question set that does not exist (404)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "999999999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "79"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"4f-BsPMJMEerW80tNG1ewOJtfY50bY\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:23:11 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"QUESTION_SET_NOT_FOUND\",\n    \"message\": \"Question set not found.\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Get using a nonnumeric ID (400)",
@@ -260,6 +1028,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "GET",
             "header": [
               {
@@ -267,8 +1045,230 @@
                 "value": "{{hostSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/not-a-number"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/not-a-number",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "not-a-number"
+              ]
+            },
+            "description": "Sends a GET for the question set ID \"not-a-number\" with X-Demo-User set to hostSchoolId. The test expects a 400."
+          },
+          "response": [
+            {
+              "name": "Get using a nonnumeric ID (400)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/not-a-number",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "not-a-number"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "184"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"b8-DGsSiCgFSm2vD/ouop9qOSIYAfE\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:07:06 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"questionSetId must be a positive integer.\",\n    \"details\": [\n      {\n        \"field\": \"questionSetId\",\n        \"message\": \"questionSetId must be a positive integer.\"\n      }\n    ]\n  }\n}"
+            },
+            {
+              "name": "Get using a nonnumeric ID (400)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Demo-User",
+                    "value": "{{hostSchoolId}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "999999999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "79"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"4f-BsPMJMEerW80tNG1ewOJtfY50bY\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:12:15 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"QUESTION_SET_NOT_FOUND\",\n    \"message\": \"Question set not found.\"\n  }\n}"
+            }
+          ]
         },
         {
           "name": "Update the created question set (200)",
@@ -284,6 +1284,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -304,8 +1314,19 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}"
+              ]
+            },
+            "description": "Sends a PUT to the question set in createdQuestionSetId with the title \"Postman Test Set Updated\", a description, subject and grade level, as host hostSchoolId. The test expects a 200."
+          },
+          "response": []
         },
         {
           "name": "Update with title only (400)",
@@ -321,6 +1342,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -341,8 +1372,19 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}"
+              ]
+            },
+            "description": "Sends a PUT to the question set in createdQuestionSetId with only the title \"Partial Update\". The test expects a 400."
+          },
+          "response": []
         },
         {
           "name": "Update with an empty body (400)",
@@ -358,6 +1400,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -378,8 +1430,19 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}"
+              ]
+            },
+            "description": "Sends a PUT to the question set in createdQuestionSetId with the empty JSON body {}. The test expects a 400."
+          },
+          "response": []
         },
         {
           "name": "Update another host's question set (403)",
@@ -395,6 +1458,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherHostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "PUT",
             "header": [
               {
@@ -415,32 +1488,19 @@
                 }
               }
             },
-            "url": "{{baseUrl}}/question-sets/1"
-          }
-        },
-        {
-          "name": "Delete the created question set (204)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test('Returns 204', function () { pm.response.to.have.status(204); });"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "X-Demo-User",
-                "value": "{{hostSchoolId}}"
-              }
-            ],
-            "url": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}"
-          }
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1"
+              ]
+            },
+            "description": "Sends a PUT to question set 1 with X-Demo-User set to otherHostSchoolId, bearer auth with json_web_token_0ptn and the title \"Should Not Update\". The test expects a 403."
+          },
+          "response": []
         },
         {
           "name": "Delete a question set used by a session (409)",
@@ -456,6 +1516,16 @@
             }
           ],
           "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
             "method": "DELETE",
             "header": [
               {
@@ -463,13 +1533,2670 @@
                 "value": "{{hostSchoolId}}"
               }
             ],
-            "url": "{{baseUrl}}/question-sets/1"
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1"
+              ]
+            },
+            "description": "Sends a DELETE for question set 1 with X-Demo-User set to hostSchoolId. The test expects a 409."
+          },
+          "response": []
+        },
+        {
+          "name": "List questions in a question set",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ]
+            },
+            "description": "Sends a GET to the questions endpoint of question set 5 using bearer auth with json_web_token_15vj."
+          },
+          "response": [
+            {
+              "name": "List questions in a question set",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "509"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"1fd-x70lkCcIpePJ9030+TX9Hedzomk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:13:50 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"question_id\": \"1\",\n      \"question_set_id\": \"1\",\n      \"question_text\": \"Which location is the final escape point?\",\n      \"question_type\": \"multiple_choice\",\n      \"difficulty_level\": 1,\n      \"time_limit_sec\": 20,\n      \"correct_index\": 3,\n      \"choices\": [\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 0,\n          \"choice_text\": \"Computer Lab\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 1,\n          \"choice_text\": \"CCB\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 2,\n          \"choice_text\": \"ICT\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 3,\n          \"choice_text\": \"Main Gate\"\n        }\n      ]\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"pages\": 1\n  }\n}"
+            },
+            {
+              "name": "List questions in a question set",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "509"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"1fd-x70lkCcIpePJ9030+TX9Hedzomk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:25:48 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"question_id\": \"1\",\n      \"question_set_id\": \"1\",\n      \"question_text\": \"Which location is the final escape point?\",\n      \"question_type\": \"multiple_choice\",\n      \"difficulty_level\": 1,\n      \"time_limit_sec\": 20,\n      \"correct_index\": 3,\n      \"choices\": [\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 0,\n          \"choice_text\": \"Computer Lab\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 1,\n          \"choice_text\": \"CCB\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 2,\n          \"choice_text\": \"ICT\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 3,\n          \"choice_text\": \"Main Gate\"\n        }\n      ]\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Upload question-set cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "/C:/Users/KYARA/OneDrive/Documents/Campus Escape/campus-escape-api-v3-fresh/postman/fixtures/cover.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}",
+                "cover"
+              ]
+            },
+            "description": "Sends a PUT to the cover endpoint of question set 5 with a form-data file field named cover (cover.png). Uses bearer auth with json_web_token_15vj."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject a non-image cover",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "/C:/Users/KYARA/OneDrive/Documents/Campus Escape/campus-escape-api-v3-fresh/postman/fixtures/not-a-picture.txt"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/5/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "5",
+                "cover"
+              ]
+            },
+            "description": "Sends a PUT to the cover endpoint of question set 5 with a form-data file field named cover that points to not-a-picture.txt, to check that a non-image file is rejected. Uses bearer auth with json_web_token_15vj."
+          },
+          "response": []
+        },
+        {
+          "name": "Get question set with questions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}?include=questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}"
+              ],
+              "query": [
+                {
+                  "key": "include",
+                  "value": "questions"
+                }
+              ]
+            },
+            "description": "Sends a GET for question set 5 with the query parameter include=questions. Uses bearer auth with json_web_token_0ujs."
+          },
+          "response": [
+            {
+              "name": "Get question set with questions",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/5?include=questions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "5"
+                  ],
+                  "query": [
+                    {
+                      "key": "include",
+                      "value": "questions"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "283"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"11b-vEBctvB8H93G16+ajlEmqhfTHaw\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:34:08 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"question_set\": {\n    \"question_set_id\": \"5\",\n    \"user_id\": \"1\",\n    \"title\": \"Postman Test Set\",\n    \"description\": \"Created from the Campus Escape Postman collection.\",\n    \"subject\": \"Software Engineering\",\n    \"grade_level\": \"College\",\n    \"cover_image_url\": null,\n    \"created_at\": \"2026-11-19T14:47:48.012Z\",\n    \"questions\": []\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject cover over 1 MB",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "cover",
+                  "type": "file",
+                  "src": "/C:/Users/KYARA/OneDrive/Documents/Campus Escape/campus-escape-api-v3-fresh/postman/fixtures/too-large.png"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/5/cover",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "5",
+                "cover"
+              ]
+            },
+            "description": "Sends a PUT to the cover endpoint of question set 5 with a form-data file field named cover that points to too-large.png, to check that a cover over 1 MB is rejected. Uses bearer auth with json_web_token_0ujs."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject question with no correct choice",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Which location is the final escape point?\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Computer Lab\", \"is_correct\": false },\r\n    { \"choice_text\": \"CCB\", \"is_correct\": false },\r\n    { \"choice_text\": \"ICT\", \"is_correct\": false },\r\n    { \"choice_text\": \"Main Gate\", \"is_correct\": false }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/5/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "5",
+                "questions"
+              ]
+            },
+            "description": "Sends a POST to question set 5's questions endpoint with four choices that are all marked is_correct false, to check that a question with no correct choice is rejected. Uses bearer auth with json_web_token_05fa."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject question with multiple correct choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Which location is the final escape point?\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Computer Lab\", \"is_correct\": true },\r\n    { \"choice_text\": \"CCB\", \"is_correct\": false },\r\n    { \"choice_text\": \"ICT\", \"is_correct\": false },\r\n    { \"choice_text\": \"Main Gate\", \"is_correct\": true }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/5/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "5",
+                "questions"
+              ]
+            },
+            "description": "Sends a POST to question set 5's questions endpoint with two of four choices (Computer Lab and Main Gate) marked is_correct true, to check that a question with multiple correct choices is rejected. Uses bearer auth with json_web_token_05fa."
+          },
+          "response": []
+        },
+        {
+          "name": "Reject question on a set used by a session",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Freeze check question\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Option A\", \"is_correct\": true },\r\n    { \"choice_text\": \"Option B\", \"is_correct\": false },\r\n    { \"choice_text\": \"Option C\", \"is_correct\": false },\r\n    { \"choice_text\": \"Option D\", \"is_correct\": false }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ]
+            },
+            "description": "Sends a POST to question set 1's questions endpoint with a \"Freeze check question\" and four options, to check that a question cannot be added to a set used by a session. Uses bearer auth with json_web_token_05fa."
+          },
+          "response": []
+        },
+        {
+          "name": "Update a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PATCH",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Which location is the final escape point? (updated)\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Computer Lab\", \"is_correct\": false },\r\n    { \"choice_text\": \"CCB\", \"is_correct\": false },\r\n    { \"choice_text\": \"ICT\", \"is_correct\": false },\r\n    { \"choice_text\": \"Main Gate\", \"is_correct\": true }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}/questions/{{createdQuestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}",
+                "questions",
+                "{{createdQuestionId}}"
+              ]
+            },
+            "description": "Sends a PATCH to question 2 of question set 5 with the text \"Which location is the final escape point? (updated)\", four choices and Main Gate as the correct one. Uses bearer auth with json_web_token_14ps."
+          },
+          "response": []
+        },
+        {
+          "name": "Delete a question",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 204', function () {",
+                  "  pm.response.to.have.status(204);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}/questions/{{createdQuestionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}",
+                "questions",
+                "{{createdQuestionId}}"
+              ]
+            },
+            "description": "Sends a DELETE to question 2 of question set 5 using bearer auth with json_web_token_14ps."
+          },
+          "response": []
+        },
+        {
+          "name": "List questions sorted ascending",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is 200', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}/questions?sort=question_id&order=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "question_id"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Sends a GET to the questions endpoint of question set 1 with the query parameters sort=question_id and order=asc. Uses bearer auth with json_web_token_14ps."
+          },
+          "response": [
+            {
+              "name": "List questions sorted ascending",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?sort=question_id&order=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "question_id"
+                    },
+                    {
+                      "key": "order",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "509"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"1fd-x70lkCcIpePJ9030+TX9Hedzomk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:15:02 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"data\": [\n    {\n      \"question_id\": \"1\",\n      \"question_set_id\": \"1\",\n      \"question_text\": \"Which location is the final escape point?\",\n      \"question_type\": \"multiple_choice\",\n      \"difficulty_level\": 1,\n      \"time_limit_sec\": 20,\n      \"correct_index\": 3,\n      \"choices\": [\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 0,\n          \"choice_text\": \"Computer Lab\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 1,\n          \"choice_text\": \"CCB\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 2,\n          \"choice_text\": \"ICT\"\n        },\n        {\n          \"question_id\": \"1\",\n          \"choice_index\": 3,\n          \"choice_text\": \"Main Gate\"\n        }\n      ]\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"pages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject unsupported question sort",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions?sort=not_a_column&order=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "sort",
+                  "value": "not_a_column"
+                },
+                {
+                  "key": "order",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Sends a GET to the questions endpoint of question set 1 with sort=not_a_column and order=asc, to check that an unsupported sort column is rejected. Uses bearer auth with json_web_token_177v."
+          },
+          "response": [
+            {
+              "name": "Reject unsupported question sort",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?sort=not_a_column&order=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "sort",
+                      "value": "not_a_column"
+                    },
+                    {
+                      "key": "order",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "255"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"ff-WQAmrPo8lZdXyYtzz3/WcHqlaIk\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:31:59 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"sort must be one of: question_id, question_text, difficulty_level, time_limit_sec\",\n    \"details\": [\n      {\n        \"field\": \"sort\",\n        \"message\": \"sort must be one of: question_id, question_text, difficulty_level, time_limit_sec\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject invalid question page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions?page=0&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Sends a GET to http://localhost:3001/api/v1/auth/login with no query parameters, using bearer auth with json_web_token_14ps. Despite its name, the URL shown is the login endpoint, not a question page."
+          },
+          "response": [
+            {
+              "name": "Reject invalid question page",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?page=0&limit=10",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "161"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"a1-1hGFkelVDkPM5motSo0/hZnmQkU\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:27:05 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"page must be a whole number from 1\",\n    \"details\": [\n      {\n        \"field\": \"page\",\n        \"message\": \"page must be a whole number from 1\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject question limit over 50",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "51"
+                }
+              ]
+            },
+            "description": "Sends a GET to the questions endpoint of question set 1 with page=1 and limit=51, to check that a limit over 50 is rejected. Uses bearer auth with json_web_token_0ac3."
+          },
+          "response": [
+            {
+              "name": "Reject question limit over 50",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "51"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "136"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"88-ue89fCvUW8rqtTr7VDBVG/c6QJI\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:27:46 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"limit must be 1 to 50\",\n    \"details\": [\n      {\n        \"field\": \"limit\",\n        \"message\": \"limit must be 1 to 50\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject question limit over 50",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "51"
+                }
+              ]
+            },
+            "description": "Sends a GET to the questions endpoint of question set 1 with page=1 and limit=51, to check that a limit over 50 is rejected. Same as the other limit request but uses bearer auth with json_web_token_177v."
+          },
+          "response": [
+            {
+              "name": "Reject question limit over 50",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "51"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "136"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"88-ue89fCvUW8rqtTr7VDBVG/c6QJI\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 22:29:13 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"limit must be 1 to 50\",\n    \"details\": [\n      {\n        \"field\": \"limit\",\n        \"message\": \"limit must be 1 to 50\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject question without text",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Option A\", \"is_correct\": true },\r\n    { \"choice_text\": \"Option B\", \"is_correct\": false }\r\n  ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "1",
+                "questions"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "51"
+                }
+              ]
+            },
+            "description": "Sends a POST to question set 5's questions endpoint with a JSON body that has no question_text, only two choices, to check that a question without text is rejected. Uses bearer auth with json_web_token_177v."
+          },
+          "response": [
+            {
+              "name": "Reject question without text",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20,\r\n  \"choices\": [\r\n    { \"choice_text\": \"Option A\", \"is_correct\": true },\r\n    { \"choice_text\": \"Option B\", \"is_correct\": false }\r\n  ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/1/questions?page=1&limit=51",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "1",
+                    "questions"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "51"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "156"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"9c-w3Zc5yxvT1NVOc0VEOPu6/xzD88\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:17:45 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"question_text must be text.\",\n    \"details\": [\n      {\n        \"field\": \"question_text\",\n        \"message\": \"question_text must be text.\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Reject question without choices",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status code is a 4xx client error', function () {",
+                  "  pm.expect(pm.response.code).to.be.within(400, 499);",
+                  "});",
+                  "pm.test('Body is JSON when present', function () {",
+                  "  if (pm.response.text().length > 0) {",
+                  "    pm.expect(pm.response.headers.get('Content-Type')).to.include('json');",
+                  "  }",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"question_text\": \"Test question\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/5/questions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "5",
+                "questions"
+              ]
+            },
+            "description": "Sends a POST to question set 5's questions endpoint with a \"Test question\" body that has no choices, to check that a question without choices is rejected. Uses bearer auth with json_web_token_0ukk."
+          },
+          "response": [
+            {
+              "name": "Reject question without choices",
+              "originalRequest": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n  \"question_text\": \"Test question\",\r\n  \"question_type\": \"multiple_choice\",\r\n  \"difficulty_level\": 1,\r\n  \"time_limit_sec\": 20\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/question-sets/5/questions",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "question-sets",
+                    "5",
+                    "questions"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Security-Policy",
+                  "value": "default-src 'self';base-uri 'self';font-src 'self' https: data:;form-action 'self';frame-ancestors 'self';img-src 'self' data:;object-src 'none';script-src 'self';script-src-attr 'none';style-src 'self' https: 'unsafe-inline';upgrade-insecure-requests"
+                },
+                {
+                  "key": "Cross-Origin-Opener-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Cross-Origin-Resource-Policy",
+                  "value": "same-origin"
+                },
+                {
+                  "key": "Origin-Agent-Cluster",
+                  "value": "?1"
+                },
+                {
+                  "key": "Referrer-Policy",
+                  "value": "no-referrer"
+                },
+                {
+                  "key": "Strict-Transport-Security",
+                  "value": "max-age=31536000; includeSubDomains"
+                },
+                {
+                  "key": "X-Content-Type-Options",
+                  "value": "nosniff"
+                },
+                {
+                  "key": "X-DNS-Prefetch-Control",
+                  "value": "off"
+                },
+                {
+                  "key": "X-Download-Options",
+                  "value": "noopen"
+                },
+                {
+                  "key": "X-Frame-Options",
+                  "value": "SAMEORIGIN"
+                },
+                {
+                  "key": "X-Permitted-Cross-Domain-Policies",
+                  "value": "none"
+                },
+                {
+                  "key": "X-XSS-Protection",
+                  "value": "0"
+                },
+                {
+                  "key": "Vary",
+                  "value": "Origin"
+                },
+                {
+                  "key": "Content-Type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "Content-Length",
+                  "value": "180"
+                },
+                {
+                  "key": "ETag",
+                  "value": "W/\"b4-n/7RL8DrCS0H3KiPlCFnL5rWZbo\""
+                },
+                {
+                  "key": "Date",
+                  "value": "Tue, 01 Dec 2026 21:21:52 GMT"
+                },
+                {
+                  "key": "Connection",
+                  "value": "keep-alive"
+                },
+                {
+                  "key": "Keep-Alive",
+                  "value": "timeout=5"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": {\n    \"code\": \"VALIDATION_FAILED\",\n    \"message\": \"choices must contain at least two choices.\",\n    \"details\": [\n      {\n        \"field\": \"choices\",\n        \"message\": \"choices must contain at least two choices.\"\n      }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Delete the created question set (204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 204', function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "X-Demo-User",
+                "value": "{{hostSchoolId}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/question-sets/{{createdQuestionSetId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "question-sets",
+                "{{createdQuestionSetId}}"
+              ]
+            },
+            "description": "Sends a DELETE for the question set in createdQuestionSetId with X-Demo-User set to hostSchoolId. The test expects a 204."
+          },
+          "response": []
+        }
+      ],
+      "auth": {
+        "type": "bearer",
+        "bearer": [
+          {
+            "key": "token",
+            "value": "{{json_web_token_01tc}}",
+            "type": "string"
           }
+        ]
+      }
+    },
+    {
+      "name": "Get my account",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{hostToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get my account without token (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Health check (200)",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "health"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Game info (200)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/game-info",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "game-info"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Results without Hub key (401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/results",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "results"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get my account as PLAYER (200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{playerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List question sets page 2 (200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{hostToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/question-sets?page=2&limit=5",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "question-sets"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "limit",
+              "value": "5"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get my account with invalid token (401)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{invalidToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/auth/me",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "me"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "List one question set (200)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{hostToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/question-sets?page=1&limit=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "question-sets"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Gameplay flow",
+      "description": "Create a game from seeded question set 1, join as the seeded player, answer its seeded question correctly, and close it for the results endpoint.",
+      "item": [
+        {
+          "name": "Create gameplay session (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_set_id\": 1,\n  \"duration_sec\": 360\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions",
+            "description": "Create a session using seeded question set 1 and save its join code for the remaining gameplay requests."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Session is created', function () { pm.response.to.have.status(201); });",
+                  "const gameplayCreateResponse = pm.response.json();",
+                  "if (gameplayCreateResponse.session && gameplayCreateResponse.session.join_code) { pm.collectionVariables.set('gameJoinCode', gameplayCreateResponse.session.join_code); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Join gameplay session as PLAYER (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nickname\": \"Postman Player\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions/{{gameJoinCode}}/join",
+            "description": "Join the session created by the preceding request as the seeded PLAYER account."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Player joins the session', function () { pm.response.to.have.status(201); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host starts gameplay session (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions/{{gameJoinCode}}/start",
+            "description": "Start the waiting session after the player has joined."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Host starts the session', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player gets current gameplay question (200)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions/{{gameJoinCode}}/questions/current",
+            "description": "Retrieve the seeded question and save its ID for the answer request."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Current question is returned', function () { pm.response.to.have.status(200); });",
+                  "const gameplayQuestionResponse = pm.response.json();",
+                  "if (gameplayQuestionResponse.question && gameplayQuestionResponse.question.question_id) { pm.collectionVariables.set('gameQuestionId', gameplayQuestionResponse.question.question_id); }"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Player answers gameplay question correctly (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question_id\": \"{{gameQuestionId}}\",\n  \"choice_index\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{playerToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions/{{gameJoinCode}}/answers",
+            "description": "Submit the seeded question’s correct choice (choice index 3) so the player completes the game."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Correct answer is recorded', function () { pm.response.to.have.status(201); });",
+                  "const gameplayAnswerResponse = pm.response.json();",
+                  "pm.test('Player completed the game', function () { pm.expect(gameplayAnswerResponse.answer.completed).to.eql(true); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Host closes completed gameplay session (200)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hostToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/sessions/{{gameJoinCode}}/close",
+            "description": "Close the completed session so it appears in GET /results."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Host closes the session', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
   ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{hostToken}}",
+        "type": "string"
+      }
+    ]
+  },
   "variable": [
+    {
+      "key": "json_web_token_05ky",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_15vj",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0ujs",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0id8",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_05fa",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_14ps",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0ac3",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_177v",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0ukk",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0juy",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_09j8",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_1884",
+      "secret": true
+    },
     {
       "key": "baseUrl",
       "value": "http://localhost:3001/api/v1"
@@ -487,8 +4214,73 @@
       "value": "2099-3004"
     },
     {
+      "key": "demoPassword",
+      "value": "CampusDemo2026!",
+      "description": "Seeded local demo account password for fresh-database collection checks; do not use for real accounts."
+    },
+    {
+      "key": "invalidToken",
+      "value": ""
+    },
+    {
       "key": "createdQuestionSetId",
       "value": ""
+    },
+    {
+      "key": "hostToken",
+      "secret": true,
+      "value": ""
+    },
+    {
+      "key": "json_web_token_0shd",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0g52",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_00av",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0f3c",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_0teh",
+      "secret": true
+    },
+    {
+      "key": "json_web_token_181x",
+      "secret": true
+    },
+    {
+      "key": "otherHostToken",
+      "secret": true,
+      "value": ""
+    },
+    {
+      "key": "playerToken",
+      "secret": true,
+      "value": ""
+    },
+    {
+      "key": "json_web_token_17el",
+      "secret": true
+    },
+    {
+      "key": "gameJoinCode",
+      "value": ""
+    },
+    {
+      "key": "gameQuestionId",
+      "value": ""
+    },
+    {
+      "key": "createdQuestionId",
+      "value": "",
+      "type": "string"
     }
   ]
 }

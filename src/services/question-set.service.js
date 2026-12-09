@@ -1,12 +1,15 @@
 const questionSetRepository = require('../repositories/question-set.repository');
 const { forbidden, notFound } = require('../errors/app-error');
 
-function listForUser(userId) {
-  return questionSetRepository.findAllByUserId(userId);
+function listForUser(userId, options) {
+  return questionSetRepository.findAllByUserId(userId, options);
 }
 
-async function getForUser(questionSetId, userId) {
-  const questionSet = await questionSetRepository.findById(questionSetId);
+async function getForUser(questionSetId, userId, options = {}) {
+  const questionSet = await questionSetRepository.findById(
+    questionSetId,
+    options
+  );
 
   if (!questionSet) {
     throw notFound('QUESTION_SET_NOT_FOUND', 'Question set not found.');
