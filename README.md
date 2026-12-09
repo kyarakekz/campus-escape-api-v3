@@ -1,12 +1,13 @@
 # Campus Escape API
 
-Backend API for **[Campus Escape]**, a timed quiz race for the SorSU Bulan Campus library.
-CS 313 Software Engineering 1, A.Y. 2026-2027.
+Live API: https://campus-escape-kyarakekz.onrender.com/api/v1
 
-- Developer: Chiara Sentino (kyarakekz), BSCS 3-2
-- Group and game concept: Group 6 - Campus Escape
+Backend API for **Campus Escape**, a timed quiz race through the SorSU Bulan Campus. CS 313 Software Engineering 1, A.Y. 2026–2027.
 
-This is my own build of my group's game concept. Every commit in this repository was made by me, with Git, on my own computer or in my own Codespace.
+- Developer: Chiara Sentino (`kyarakekz`), BSCS 3-2
+- Group and game concept: Group 6 — Campus Escape
+
+This is my own backend build of my group's game concept. Every commit in this repository was made by me with Git on my own computer or in my own Codespace.
 
 ## Tech stack
 
@@ -19,85 +20,86 @@ This is my own build of my group's game concept. Every commit in this repository
 
 ## Setup
 
-```
+```powershell
 git clone https://github.com/kyarakekz/campus-escape-api-v3.git
 cd campus-escape-api-v3
 npm install
-```
-
-Copy `.env.example` to `.env`, then put your own PostgreSQL password in `DB_PASSWORD`.
-
-```
-npm run db:create     (first time only)
+Copy-Item .env.example .env
+npm run db:create
 npm run db:migrate
 npm run db:seed
 npm run db:check
 npm run dev
 ```
 
+Set your local PostgreSQL credentials in `.env`. Do not commit `.env`.
+
 ## Environment variables
 
-| Key | Example | Purpose |
+| Key | Local example | Purpose |
 |---|---|---|
-| NODE_ENV | development | Which config block to use |
-| PORT | 3001 | Port the API listens on (the library assigns the final port at deployment) |
-| DB_HOST | 127.0.0.1 | PostgreSQL host |
-| DB_PORT | 5432 | PostgreSQL port |
-| DB_NAME | your_game_slug | Database name: your game slug, with underscores |
-| DB_USER | postgres | Database user |
-| DB_PASSWORD | (your own) | Database password. Never commit this. |
-| HUB_API_KEY | dev-hub-key | Key the Library Game Hub sends to read results. The library gives the real one at deployment. |
+| `NODE_ENV` | `development` | Selects the runtime configuration. |
+| `PORT` | `3001` | HTTP port; the deployment platform supplies its port. |
+| `DB_HOST` | `127.0.0.1` | Local PostgreSQL host. |
+| `DB_PORT` | `5432` | Local PostgreSQL port. |
+| `DB_NAME` | `campus_escape` | Local database name. Tests use a separate `_test` database. |
+| `DB_USER` | `postgres` | Local PostgreSQL account. |
+| `DB_PASSWORD` | your local password | Local database password; never commit it. |
+| `DATABASE_URL` | unset locally | PostgreSQL connection string used by the Render deployment. |
+| `JWT_SECRET` | a random secret | Signs account login tokens. |
+| `JWT_EXPIRES_IN` | `1h` | Token lifetime. |
+| `CORS_ORIGINS` | `http://localhost:5173` | Comma-separated frontend origins allowed by the API. |
+| `HUB_API_KEY` | a development-only key | Authorizes the Library Game Hub's `/results` request. |
 
-## Endpoints (Hub Contract v1.2)
+## API
 
-Base URL: `http://localhost:3001/api/v1`
+Local base URL: `http://localhost:3001/api/v1`. OpenAPI JSON is at `/openapi.json`; Swagger UI is at `/docs/`.
 
-| Method | Path | Purpose | Success |
-|---|---|---|---|
-| GET | /health | Is the API up and can it reach the database? | 200 (503 when the database is down) |
-| GET | /game-info | Slug, name, group, developer, description, player limits, version | 200 |
-| GET | /results | Finished games, every player, and the top 3. Needs the `X-Hub-Key` header. Optional `?since=` | 200 (401 without the key) |
+Log in using `POST /auth/login`. Send the returned JWT in `Authorization: Bearer <token>`. Registration creates PLAYER accounts. HOST accounts manage their own question sets and game sessions; ADMIN accounts manage user roles.
 
-## What "completed" means in my game
+| Method | Path | Purpose |
+|---|---|---|
+| POST | `/auth/register` | Create a PLAYER account. |
+| POST | `/auth/login` | Log in and receive a JWT. |
+| GET | `/auth/me` | Read the signed-in account. |
+| GET, PATCH | `/users`, `/users/{id}/role` | ADMIN account listing and role updates. |
+| GET, POST | `/question-sets` | List or create the signed-in host's question sets. |
+| GET, PUT, DELETE | `/question-sets/{questionSetId}` | Read, update, or delete an owned set. |
+| GET, POST | `/question-sets/{questionSetId}/questions` | List or add questions. |
+| PATCH, DELETE | `/question-sets/{questionSetId}/questions/{questionId}` | Update or delete a question. |
+| PUT | `/question-sets/{questionSetId}/cover` | Upload a PNG/JPEG cover, at most 1 MB. |
+| POST | `/sessions` | Create a game session from an owned set. |
+| POST | `/sessions/{joinCode}/join`, `/start`, `/close` | Join, start, and close a session. |
+| GET, POST | `/sessions/{joinCode}/questions/current`, `/answers` | Retrieve the next question and submit a choice. |
+| GET | `/health`, `/game-info` | Health and Library Game Hub metadata. |
+| GET | `/results` | Finished games for the Hub; requires `X-Hub-Key`. |
 
-A participant—an individual player or a group—completes Campus Escape by choosing the correct final gate door and escaping before the session ends. Completed participants are ranked by final score, highest first; tied scores share a rank. Participants who do not escape are marked incomplete and receive no rank.
+The player completes a game by answering the last question correctly. The host closes the session; automatic expiry based on `duration_sec` is not implemented yet. The Hub result includes player scores, completion status, ranks, and the top-three podium.
 
-## Tables
+## Database tables
 
-- users
-- question_sets
-- questions
-- question_choices
-- sessions
-- seats
-- answers
-- reward_claims
+`users`, `question_sets`, `questions`, `question_choices`, `sessions`, `seats`, `answers`, and `reward_claims`. Column descriptions and constraints are in [the data dictionary](docs/data-dictionary.md).
 
-## Database scripts
+## Commands
 
-| Command | What it does |
+| Command | Purpose |
 |---|---|
-| npm run db:migrate | Runs migrations that have not run yet |
-| npm run db:migrate:status | Lists every migration as up or down |
-| npm run db:seed | Loads the seed data |
-| npm run db:check | Counts the rows in every table |
-| npm run db:reset | Empties the database, rebuilds every table and reloads the seed data |
-| npm run check | Runs the same automatic check that GitHub runs after every push |
-
-## Question Set Endpoints
-
-Base URL: `http://localhost:3001/api/v1`
-
-All endpoints require a host account. Send the host’s school ID in the `X-Demo-User` header.
-
-| Method | URL | Who can call it |
-|---|---|---|
-| GET | `/question-sets` | Host; lists their question sets |
-| POST | `/question-sets` | Host; creates a question set |
-| GET | `/question-sets/:questionSetId` | Host; gets one of their question sets |
-| PUT | `/question-sets/:questionSetId` | Host; updates one of their question sets |
-| DELETE | `/question-sets/:questionSetId` | Host; deletes one of their question sets |
+| `npm run db:migrate` | Apply pending migrations. |
+| `npm run db:migrate:status` | List migration state. |
+| `npm run db:seed` | Load seed data. |
+| `npm run db:check` | Count rows in each table. |
+| `npm run db:reset` | Rebuild the development database and reload seed data. |
+| `npm test` | Run Jest and Supertest against the separate `_test` database. |
+| `npm run test:coverage` | Run tests with a line-coverage report. |
+| `npm run docs:api` | Generate `docs/api-reference.md` from OpenAPI. |
+| `npm run docs:dictionary` | Generate `docs/data-dictionary.md` from a reachable database. |
+| `npm run check` | Run the course check; it rebuilds the development database from scratch. |
 
 ## Demo accounts
 
-Seeded demo accounts use the password `CampusDemo2026!`.
+Seeded demo account school IDs and credentials are provided in the course materials. Do not use those accounts for real data.
+
+## Deployment
+
+
+The Render Blueprint is `render.yaml`. It applies migrations, loads idempotent seed data, and starts the API with a PostgreSQL connection URL. After deploying, add the verified production API URL here and confirm `/api/v1/health` reports `database: up`.
