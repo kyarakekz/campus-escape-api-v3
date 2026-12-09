@@ -5,7 +5,12 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "start:render": "npx sequelize-cli db:migrate && npx sequelize-cli db:seed:all && node src/server.js",
     "dev": "node --watch src/server.js",
+    "test": "jest --runInBand",
+    "test:coverage": "jest --runInBand --coverage",
+    "docs:dictionary": "node scripts/make-data-dictionary.js",
+    "docs:api": "node scripts/make-api-reference.js",
     "db:create": "sequelize-cli db:create",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:status": "sequelize-cli db:migrate:status",
@@ -41,5 +46,17 @@
     "jest": "^30.5.2",
     "sequelize-cli": "^6.6.5",
     "supertest": "^7.3.2"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "globalSetup": "./tests/setup/global-setup.js",
+    "collectCoverageFrom": [
+      "src/**/*.js",
+      "!src/server.js"
+    ],
+    "coverageReporters": [
+      "text-summary",
+      "html"
+    ]
   }
 }
